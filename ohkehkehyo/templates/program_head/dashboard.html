@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Program Head Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <h2 class="mb-4"><i class="bi bi-people"></i> Program Head Dashboard</h2>
+    <p class="lead">Department: {{ current_user.department }}</p>
+    
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h6 class="card-title text-white-50">Teachers in Department</h6>
+                    <h2 class="mb-0">{{ teachers|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h6 class="card-title text-white-50">Pending Evaluations</h6>
+                    <h2 class="mb-0">{{ teachers|rejectattr('id', 'in', evaluated_ids)|list|length }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h6 class="card-title text-white-50">Department Avg Score</h6>
+                    <h2 class="mb-0">{{ "%.2f"|format(teacher_stats|map(attribute='avg_score')|sum / (teacher_stats|length or 1)) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h6 class="card-title text-white-50">Total Evaluations</h6>
+                    <h2 class="mb-0">{{ teacher_stats|map(attribute='eval_count')|sum }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h5 class="mb-0"><i class="bi bi-list-check"></i> Department Teachers</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Teacher</th>
+                            <th>Subjects</th>
+                            <th>Evaluations</th>
+                            <th>Average Score</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for teacher in teachers %}
+                            {% set stats = teacher_stats|selectattr('teacher.id', 'equalto', teacher.id)|first %}
+                            <tr>
+                                <td>
+                                    <strong>{{ teacher.name }}</strong>
+                                </td>
+                                <td>{{ teacher.subjects }}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ stats.eval_count }}</span>
+                                </td>
+                                <td>
+                                    {% if stats.eval_count > 0 %}
+                                        <span class="fw-bold">{{ stats.avg_score }}</span>
+                                        <small class="text-muted">/5.00</small>
+                                    {% else %}
+                                        <span class="text-muted">No evaluations</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% set evaluated = namespace(value=false) %}
+                                    {% for eval in teacher.evaluations %}
+                                        {% if eval.evaluator_id == current_user.id and eval.evaluator_role == 'program_head' %}
+                                            {% set evaluated.value = true %}
+                                        {% endif %}
+                                    {% endfor %}
+                                    
+                                    {% if evaluated.value %}
+                                        <span class="badge bg-success">Evaluated</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('teacher_dashboard', teacher_id=teacher.id) }}" 
+                                       class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-graph-up"></i> View Stats
+                                    </a>
+                                    {% if not evaluated.value %}
+                                        <a href="{{ url_for('program_head_evaluate', teacher_id=teacher.id) }}" 
+                                           class="btn btn-sm btn-primary">
+                                            <i class="bi bi-pencil"></i> Evaluate
+                                        </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

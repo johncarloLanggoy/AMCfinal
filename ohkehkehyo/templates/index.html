@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Teacher Evaluation System{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h1 class="display-4 mb-4">Teacher Evaluation System</h1>
+            <p class="lead mb-5">A comprehensive platform for collecting and analyzing teacher feedback from students, program heads, and deans.</p>
+            
+            {% if not current_user.is_authenticated %}
+                <div class="mb-5">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg px-5">
+                        <i class="bi bi-box-arrow-in-right"></i> Login to Continue
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="row mt-5 g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-people-fill fs-1 text-primary mb-3"></i>
+                    <h5 class="card-title">Multi-Role Support</h5>
+                    <p class="card-text">Students, Program Heads, and Deans can provide evaluations with role-specific criteria and weights.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-pie-chart-fill fs-1 text-success mb-3"></i>
+                    <h5 class="card-title">Weighted Scoring</h5>
+                    <p class="card-text">Final scores are calculated using weighted averages: 50% Students, 30% Program Heads, 20% Deans.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-file-pdf-fill fs-1 text-danger mb-3"></i>
+                    <h5 class="card-title">Export Reports</h5>
+                    <p class="card-text">Generate comprehensive PDF and CSV reports with detailed evaluation data and audit logs.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4 g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-incognito fs-1 text-info mb-3"></i>
+                    <h5 class="card-title">Anonymous Feedback</h5>
+                    <p class="card-text">Students can submit evaluations anonymously to ensure honest and unbiased feedback.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-envelope-fill fs-1 text-warning mb-3"></i>
+                    <h5 class="card-title">Email Reminders</h5>
+                    <p class="card-text">Automated email reminders for pending evaluations with customizable schedules.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center shadow-sm">
+                <div class="card-body">
+                    <i class="bi bi-graph-up-arrow fs-1 text-secondary mb-3"></i>
+                    <h5 class="card-title">Real-time Analytics</h5>
+                    <p class="card-text">Interactive dashboards with charts and trends for data-driven insights.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
